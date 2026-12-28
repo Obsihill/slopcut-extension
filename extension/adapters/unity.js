@@ -1,7 +1,7 @@
 /* Site adapters only identify sellers, button placement, and complete product cards. */
 globalThis.ASBAdapters = globalThis.ASBAdapters || [];
 ASBAdapters.push({
-  site: 'unity', label: 'Unity', noun: '에셋',
+  site: 'unity', label: 'Unity',
   home: 'https://assetstore.unity.com/',
   isDetail: loc => /\/packages\/(?!category(?:\/|$))/.test(loc.pathname),
   matches: loc => loc.hostname === 'assetstore.unity.com',

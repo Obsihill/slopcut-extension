@@ -7,6 +7,11 @@ const root = path.resolve(__dirname,'../extension');
 const markets = require('./marketplace-fixtures.cjs');
 const modernBoothCard = require('./booth-fixtures.cjs').card;
 let browser;
+async function injectSlopCut(page,locale='ko') {
+  const messages=JSON.parse(fs.readFileSync(path.join(root,'_locales',locale,'messages.json'),'utf8'));
+  await page.evaluate(strings=>{window.chrome.i18n={getMessage:key=>strings[key]?.message || ''};},messages);
+  for(const file of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).content_scripts[0].js)await page.addScriptTag({path:path.join(root,file)});
+}
 
 test('BOOTH sequential pages fill after the effect and skip previously displayed items',async t=>{
   const context=await browser.newContext(); t.after(()=>context.close());
@@ -31,7 +36,7 @@ test('BOOTH sequential pages fill after the effect and skip previously displayed
       }};
     },n);
     await p.addStyleTag({path:path.join(root,'content.css')});
-    for(const file of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))).content_scripts[0].js)await p.addScriptTag({path:path.join(root,file)});
+    await injectSlopCut(p);
   };
   const ids=()=>p.locator('li:visible').evaluateAll(els=>els.map(e=>e.dataset.productId));
   await open(1);
@@ -60,7 +65,7 @@ test('BOOTH React cards keep seller buttons beside names and dissolve complete g
     }}};
   });
   await page.addStyleTag({path:path.join(root,'content.css')});
-  for(const file of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).content_scripts[0].js)await page.addScriptTag({path:path.join(root,file)});
+  await injectSlopCut(page);
   await page.waitForSelector('#modern-3 .asb-button');
   const button=page.locator('#modern-1 .asb-button'),seller=page.locator('#modern-1 .asb-booth-seller');
   for(const width of [1100,440]){
@@ -90,7 +95,7 @@ for (const site of ['cgtrader','fab','turbosquid']) {
       }}};
     });
     await page.addStyleTag({path:path.join(root,'content.css')});
-    for(const file of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).content_scripts[0].js)await page.addScriptTag({path:path.join(root,file)});
+    await injectSlopCut(page);
     const selector=detail?'main > div > .asb-button':'#card-1 .asb-button';await page.waitForSelector(selector);
     if(!detail)await page.waitForSelector('#card-3 .asb-button');
     const neighbor=detail?null:await page.locator('#card-2').boundingBox();
@@ -106,9 +111,22 @@ for (const site of ['cgtrader','fab','turbosquid']) {
 }
 before(async()=>{browser = await chromium.launch({...(process.env.BROWSER_CHANNEL ? {channel:process.env.BROWSER_CHANNEL} : {}),headless:true});});
 after(async()=>{await browser?.close();});
+
+test('Japanese BOOTH controls stay inside the card and retry failed saves in Japanese',async t=>{
+  const page=await fixture(t,{locale:'ja',fail:true});
+  const b=page.locator('#card-1 .asb-button');
+  assert.equal(await b.innerText(),'ブロック');
+  assert.ok(await b.evaluate(el=>{
+    const r=el.getBoundingClientRect(),c=el.closest('li').getBoundingClientRect();
+    return r.width>0 && r.right<=c.right && r.left>=el.previousElementSibling.getBoundingClientRect().right;
+  }));
+  await b.click();
+  await page.waitForFunction(()=>document.querySelector('#card-1 .asb-button').textContent==='再試行');
+  assert.match(await b.getAttribute('aria-label'),/もう一度/);
+});
 const picture = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="230" height="160"><rect width="230" height="160" fill="#788b6e"/><path d="M0 160L80 45l60 65 35-40 55 90" fill="#b7c6ac"/><circle cx="180" cy="35" r="17" fill="#ebe3b5"/></svg>').toString('base64');
 function card(seller,id) {return `<li id="card-${id}"><article class="item-card__wrap"><img src="${picture}"><h2>Sample asset ${id}</h2><div class="item-card__shop-info"><a class="item-card__shop-name-anchor" href="https://${seller}.booth.pm/">${seller}</a></div></article></li>`;}
-async function fixture(t, {reduced=false,detail=false,fail=false,initial=false}={}) {
+async function fixture(t, {reduced=false,detail=false,fail=false,initial=false,locale='ko'}={}) {
   const context = await browser.newContext({viewport:{width:1100,height:650},reducedMotion:reduced?'reduce':'no-preference'});
   t.after(()=>context.close());
   const page = await context.newPage();
@@ -127,7 +145,7 @@ async function fixture(t, {reduced=false,detail=false,fail=false,initial=false}=
     }}};
   },{fail,initial});
   await page.addStyleTag({path:path.join(root,'content.css')});
-  for(const file of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).content_scripts[0].js)await page.addScriptTag({path:path.join(root,file)});
+  await injectSlopCut(page,locale);
   await page.waitForFunction(()=>document.querySelector('.asb-button'));
   return page;
 }

@@ -1,4 +1,7 @@
 {
+  "language": {
+    "message": "en"
+  },
   "extensionName": {
     "message": "SlopCut"
   },
@@ -10,5 +13,176 @@
   },
   "optionsTitle": {
     "message": "SlopCut - Manage blocked sellers"
+  },
+  "block": {
+    "message": "Block"
+  },
+  "hideProducts": {
+    "message": "Hide products from {0}"
+  },
+  "hideAssets": {
+    "message": "Hide assets from {0}"
+  },
+  "blockSeller": {
+    "message": "Block {0}"
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "retrySeller": {
+    "message": "Could not block {0}. Try again."
+  },
+  "saveFailed": {
+    "message": "Could not save changes."
+  },
+  "reload": {
+    "message": "SlopCut did not respond. Reload the page."
+  },
+  "invalidSeller": {
+    "message": "Enter a valid seller URL or ID for the selected site."
+  },
+  "unsupportedSite": {
+    "message": "This site is not supported."
+  },
+  "invalidTheme": {
+    "message": "Select a valid theme."
+  },
+  "invalidBackup": {
+    "message": "Check the backup format and size."
+  },
+  "publisherName": {
+    "message": "Publisher #{0}"
+  },
+  "shopExample": {
+    "message": "https://shop.booth.pm/ or shop ID"
+  },
+  "sellerExample": {
+    "message": "seller"
+  },
+  "enabledLabel": {
+    "message": "Hide products"
+  },
+  "themeLabel": {
+    "message": "Theme"
+  },
+  "systemTheme": {
+    "message": "Browser default"
+  },
+  "lightTheme": {
+    "message": "Light"
+  },
+  "darkTheme": {
+    "message": "Dark"
+  },
+  "themeSaved": {
+    "message": "Theme saved."
+  },
+  "manualAdd": {
+    "message": "Add a seller manually"
+  },
+  "siteLabel": {
+    "message": "Site"
+  },
+  "nameLabel": {
+    "message": "Name"
+  },
+  "optional": {
+    "message": "Optional"
+  },
+  "addBlock": {
+    "message": "Block seller"
+  },
+  "listTitle": {
+    "message": "Blocked sellers"
+  },
+  "countUnit": {
+    "message": " total"
+  },
+  "siteCount": {
+    "message": "{0} blocked"
+  },
+  "siteFilter": {
+    "message": "Filter blocked sellers by site"
+  },
+  "allSites": {
+    "message": "All sites"
+  },
+  "searchLabel": {
+    "message": "Search blocked sellers"
+  },
+  "searchHint": {
+    "message": "Search by name or ID"
+  },
+  "sellerColumn": {
+    "message": "Seller"
+  },
+  "infoColumn": {
+    "message": "Site / ID / Date added"
+  },
+  "actionsColumn": {
+    "message": "Actions"
+  },
+  "listLabel": {
+    "message": "Blocked sellers"
+  },
+  "exportBackup": {
+    "message": "Export backup"
+  },
+  "importBackup": {
+    "message": "Import backup"
+  },
+  "clearAll": {
+    "message": "Unblock all"
+  },
+  "localNotice": {
+    "message": "Your block list is saved in this browser."
+  },
+  "noMatches": {
+    "message": "No blocked sellers match your search."
+  },
+  "emptyList": {
+    "message": "No blocked sellers yet. Click Block next to a seller’s name to add one."
+  },
+  "dateAdded": {
+    "message": "Added {0}"
+  },
+  "unblock": {
+    "message": "Unblock"
+  },
+  "unblockSeller": {
+    "message": "Unblock {0}"
+  },
+  "unblocked": {
+    "message": "Unblocked {0}."
+  },
+  "clearSite": {
+    "message": "Unblock all on {0}"
+  },
+  "sellerAdded": {
+    "message": "Seller blocked. Open store pages will update automatically."
+  },
+  "visibilityChanged": {
+    "message": "Visibility settings updated."
+  },
+  "siteChanged": {
+    "message": "Visibility settings updated for {0}."
+  },
+  "confirmClear": {
+    "message": "Unblock all sellers ({1}) on {0}? You can export a backup first."
+  },
+  "cleared": {
+    "message": "Selected sellers unblocked."
+  },
+  "exported": {
+    "message": "Exported the block list for all sites."
+  },
+  "backupTooLarge": {
+    "message": "The backup file must be 2 MB or smaller."
+  },
+  "invalidFile": {
+    "message": "Select a valid block list JSON file."
+  },
+  "imported": {
+    "message": "Backup merged with the current block list."
   }
 }

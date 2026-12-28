@@ -83,7 +83,11 @@ test('management offers all five sites, validates additions, filters and preserv
 });
 
 // A shared, asynchronous chrome.storage + actual background.js across multiple DOM tabs.
-function environment(initial, initialTheme) {
+function localeApi(locale) {
+  const messages=JSON.parse(source(`_locales/${locale}/messages.json`));
+  return {getMessage:key=>messages[key]?.message || ''};
+}
+function environment(initial, initialTheme, locale='ko') {
   let stored = copy(initial), uiTheme = initialTheme, failSave = false, messageHandler;
   const listeners = [], action = {addListener(){}};
   const runtime = {id:'test-extension',onMessage:{addListener(fn){messageHandler=fn;}},openOptionsPage:async()=>{}};
@@ -97,7 +101,7 @@ function environment(initial, initialTheme) {
       for(const fn of listeners)fn(changes,'local');
     }
   },onChanged:{addListener(fn){listeners.push(fn);}}};
-  const chrome = {runtime,storage,action:{onClicked:action}};
+  const chrome = {runtime,storage,i18n:localeApi(locale),action:{onClicked:action}};
   const ctx = vm.createContext({chrome,URL,console,setTimeout,clearTimeout});
   ctx.importScripts = name => vm.runInContext(source(name),ctx);
   vm.runInContext(source('background.js'),ctx);
@@ -107,11 +111,7 @@ function environment(initial, initialTheme) {
     silentStore:value=>{stored=copy(value);},
     async tab(html,url,options=false,appearance={}) {
       const dom=new JSDOM(html,{url,runScripts:'outside-only'});
-      dom.window.chrome=chrome;
-      if(appearance.locale) {
-        const messages=JSON.parse(source(`_locales/${appearance.locale}/messages.json`));
-        dom.window.chrome={...chrome,i18n:{getMessage:key=>messages[key]?.message || ''}};
-      }
+      dom.window.chrome=appearance.locale ? {...chrome,i18n:localeApi(appearance.locale)} : chrome;
       const media={matches:appearance.dark===true,addEventListener(_event,fn){this.listener=fn;}};
       dom.window.matchMedia=()=>media;
       dom.setBrowserDark=value=>{media.matches=value;media.listener?.({matches:value});};
@@ -120,7 +120,7 @@ function environment(initial, initialTheme) {
       else {
         dom.navigations=[];dom.backCount=0;
         const location=Object.assign(new URL(url),{replace:target=>dom.navigations.push(target)});
-        const context=vm.createContext({document:dom.window.document,window:dom.window,location,history:{length:appearance.historyLength ?? 1,back(){dom.backCount++;}},MutationObserver:dom.window.MutationObserver,DOMParser:dom.window.DOMParser,AbortController,IntersectionObserver:appearance.IntersectionObserver,fetch:appearance.fetch,chrome,URL,console,setTimeout:dom.window.setTimeout.bind(dom.window),clearTimeout:dom.window.clearTimeout.bind(dom.window)});
+        const context=vm.createContext({document:dom.window.document,window:dom.window,location,history:{length:appearance.historyLength ?? 1,back(){dom.backCount++;}},MutationObserver:dom.window.MutationObserver,DOMParser:dom.window.DOMParser,AbortController,IntersectionObserver:appearance.IntersectionObserver,fetch:appearance.fetch,chrome:dom.window.chrome,URL,console,setTimeout:dom.window.setTimeout.bind(dom.window),clearTimeout:dom.window.clearTimeout.bind(dom.window)});
         for(const file of JSON.parse(source('manifest.json')).content_scripts[0].js)vm.runInContext(source(file),context);
       }
       await settle();return dom;
@@ -130,6 +130,52 @@ function environment(initial, initialTheme) {
 const boothCard = (seller,id=1) => `<li class="item-card l-card"><div class="item-card__wrap" id="item_${id}"><a href="https://booth.pm/ko/items/${id}"><img alt="product"></a><div class="item-card__shop-info"><a class="item-card__shop-name-anchor nav" href="https://${seller}.booth.pm/"><div class="flex items-center"><img alt="${seller}"><div class="item-card__shop-name">${seller}</div></div></a></div></div></li>`;
 const boothDetail = `<main><div class="flex"><a data-product-list="from market_show via market_item_detail to shop_index" href="https://n0m.booth.pm/"><img alt="NØM"><span>NØM</span></a><a href="https://n0m.booth.pm/cart">cart</a></div><h2 id="product-title">Overdose</h2><div id="description"><a href="https://mio3works.booth.pm/items/4013951">other product</a><a href="https://other.booth.pm/">other store in description</a></div><ul>${boothCard('n0m',2)}</ul></main>`;
 const modernBoothCard = require('./booth-fixtures.cjs').card;
+
+test('Japanese settings preserve names, localize validation, search, clearing and backup errors',async t=>{
+  const e=environment(undefined,'dark','ja');
+  const dom=await e.tab(source('options.html'),'https://extension.test/options.html',true);
+  t.after(()=>dom.window.close());
+  const w=dom.window, d=w.document, el=id=>d.getElementById(id);
+  assert.equal(d.title,'SlopCut - ブロックリストの管理');
+  assert.equal(el('theme').selectedOptions[0].textContent,'ダーク');
+  assert.match(el('empty').textContent,/販売者/);
+  el('add-site').value='booth';el('add-site').onchange();
+  assert.match(el('publisher').placeholder,/ショップID/);
+  el('publisher').value='https://invalid.test/';
+  await el('add').onsubmit({preventDefault(){}});
+  assert.match(el('message').textContent,/正しく入力/);
+  el('publisher').value='sample-shop';el('name').value='月の店 {0} $&';
+  await el('add').onsubmit({preventDefault(){}});
+  assert.equal(el('count').textContent,'1件');
+  assert.equal(d.querySelector('#list button').getAttribute('aria-label'),'月の店 {0} $& のブロックを解除');
+  assert.match(d.querySelector('.meta').textContent,/に追加/);
+  el('search').value='別の店';el('search').oninput();
+  assert.match(el('empty').textContent,/一致/);
+  el('search').value='';el('search').oninput();
+  let prompt;w.confirm=text=>{prompt=text;return false;};el('clear').click();
+  assert.match(prompt,/すべてのサイト.*1件/);
+  Object.defineProperty(el('file'),'files',{value:[{size:1,text:async()=>'!'}]});
+  await el('file').onchange();assert.match(el('message').textContent,/有効な.*JSON/);
+  d.querySelector('#list button').click();await settle();
+  assert.equal(e.stored().blocked.length,0);assert.match(el('message').textContent,/解除しました/);
+  assert.equal(e.theme(),'dark');
+});
+test('Japanese seller buttons work on all five sites regardless of page language',async t=>{
+  const e=environment(undefined,undefined,'ja');
+  for(const site of Object.keys(e.ASB.sites)){
+    const html=site==='unity'?'<article><a href="/packages/package/1">Asset</a><a href="/publishers/123">Studio</a></article>':
+      site==='booth'?modernBoothCard('sample-shop'):markets.card(site);
+    const url=site==='unity'?'https://assetstore.unity.com/search':site==='booth'?'https://booth.pm/ko/search/chair':markets.urls[site];
+    const dom=await e.tab(html,url,false,{IntersectionObserver:VisibleObserver,fetch:previewFetch});t.after(()=>dom.window.close());
+    const d=dom.window.document,button=d.querySelector('.asb-button');
+    assert.equal(button?.textContent,'ブロック',site);
+    assert.equal(button.lang,'ja');
+    assert.match(button.title,/非表示/);
+    assert.match(button.getAttribute('aria-label'),/をブロック/);
+    button.click();await settle();assert.ok(d.querySelector('[data-asb-hidden]'),site);
+  }
+});
+
 
 const listing = (cards,next) => '<div class="market-items"><ul>'+cards+'</ul><div class="pager">'+
   (next?'<a rel="next" href="'+next+'">Next</a>':'')+'</div></div>';
@@ -391,15 +437,19 @@ test('failed theme save restores the selection and keeps the active theme',async
   assert.equal(d.documentElement.dataset.colorMode,'dark');assert.equal(select.value,'dark');assert.equal(select.disabled,false);assert.match(d.getElementById('message').textContent,/test storage write failed/);
 });
 
-test('renamed brand resolves Korean/English metadata and titles without resetting stored blocks or theme',async t=>{
+test('renamed brand resolves Korean/English/Japanese metadata and titles without resetting stored blocks or theme',async t=>{
   const manifest=JSON.parse(source('manifest.json'));
   assert.equal(manifest.name,'__MSG_extensionName__');assert.equal(manifest.default_locale,'en');
   const initial={version:2,enabled:true,sitesEnabled:{unity:true,booth:true},blocked:[{site:'booth',id:'keep-shop',name:'Keep',addedAt:1}]};
   const e=environment(initial,'dark');
-  for(const [locale,name] of [['ko','딸깍컷'],['en','SlopCut']]) {
+  for(const [locale,name] of [['ko','딸깍컷'],['en','SlopCut'],['ja','SlopCut']]) {
     const messages=JSON.parse(source(`_locales/${locale}/messages.json`));assert.equal(messages.extensionName.message,name);
     const dom=await e.tab(source('options.html'),'https://extension.test/options.html',true,{locale});t.after(()=>dom.window.close());
     assert.equal(dom.window.document.title,messages.optionsTitle.message);
+    assert.equal(dom.window.document.documentElement.lang,locale);
+    assert.equal(dom.window.document.querySelector('#list button').textContent,messages.unblock.message);
+    assert.equal(dom.window.document.querySelector('#search').placeholder,messages.searchHint.message);
+    if(locale!=='ko')assert.doesNotMatch(dom.window.document.body.textContent,/[가-힣]/);
     assert.equal(dom.window.document.getElementById('brand-title').textContent,messages.optionsTitle.message);
     assert.equal(dom.window.document.querySelectorAll('#list li').length,1);
     assert.equal(dom.window.document.documentElement.dataset.colorMode,'dark');

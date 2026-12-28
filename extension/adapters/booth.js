@@ -1,6 +1,6 @@
 globalThis.ASBAdapters = globalThis.ASBAdapters || [];
 ASBAdapters.push({
-  site: 'booth', label: 'BOOTH', noun: '상품',
+  site: 'booth', label: 'BOOTH',
   home: 'https://booth.pm/',
   isDetail: loc => /\/items\/\d+\/?$/.test(loc.pathname),
   matches(loc) {

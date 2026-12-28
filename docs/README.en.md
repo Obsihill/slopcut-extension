@@ -3,7 +3,7 @@
 Hide products from sellers you choose on Unity Asset Store, BOOTH, CGTrader, Fab and TurboSquid.
 Click the small button beside a seller name; matching product cards dissolve into dark dust and the remaining cards move into place without reloading the listing.
 
-The extension name is localized to 딸깍컷 in Korean and SlopCut otherwise. The settings interface, status messages, and injected buttons currently use Korean.
+The extension name is localized to 딸깍컷 in Korean and SlopCut otherwise. From 1.9.0, buttons, settings and messages follow the browser language in English, Japanese or Korean.
 
 Supported features: seller blocking, cross-tab updates, site-specific pause controls, list filtering, manual seller entry, unblocking, local JSON backup/merge, and light/dark/system appearance.
 The extension does not classify content as AI-generated and does not submit reports or blocks to marketplace accounts.

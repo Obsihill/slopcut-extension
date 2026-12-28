@@ -10,6 +10,8 @@
 현재 지원: **Unity Asset Store · BOOTH · CGTrader · Fab · TurboSquid**<br>
 지원 사이트는 확장 중…
 
+브라우저 표시 언어에 따라 한국어, 日本語, English를 지원합니다. [日本語の使い方](docs/README.ja.md) · [English](docs/README.en.md)
+
 ### 차단 목록 관리
 
 확장 아이콘을 누르면 열립니다. 차단 해제, 목록 검색, 백업, 테마 변경은 여기서 합니다.
@@ -34,6 +36,6 @@
 차단 목록은 내 브라우저에 저장됩니다. AI 생성물을 자동으로 판별하는 기능은 없습니다.
 사이트가 바뀌면 일부 화면에서 동작하지 않을 수 있습니다.
 
-[버그 제보 · 사이트 요청](https://github.com/Obsihill/slopcut-extension/issues) · [개인정보처리방침](docs/privacy.md) · [개발 안내](CONTRIBUTING.md) · [English](docs/README.en.md)
+[버그 제보 · 사이트 요청](https://github.com/Obsihill/slopcut-extension/issues) · [개인정보처리방침](docs/privacy.md) · [개발 안내](CONTRIBUTING.md)
 
 [MIT](LICENSE) · SlopCut

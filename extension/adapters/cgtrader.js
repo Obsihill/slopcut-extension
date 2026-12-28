@@ -52,7 +52,7 @@
     return id ? {site:'cgtrader',id,name:a.textContent.trim() || id} : null;
   });
   (globalThis.ASBAdapters ||= []).push({
-    site:'cgtrader', label:'CGTrader', noun:'상품', home:'https://www.cgtrader.com/3d-models',
+    site:'cgtrader', label:'CGTrader', home:'https://www.cgtrader.com/3d-models',
     matches:loc => ['www.cgtrader.com','cgtrader.com'].includes(loc.hostname) && !/^\/(?:profile|account|cart|checkout|messages|admin|dashboard)(?:\/|$)/i.test(loc.pathname),
     isDetail:loc => /^\/3d-(?:models|print-models)\/[^/]+\/[^/]+\/[^/]+\/?$/.test(loc.pathname),
     selector:'.seller-area__header-content-username, [data-asb-seller-row] > a',

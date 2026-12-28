@@ -10,3 +10,5 @@
 표시된 Sample Publisher / 샘플 상점 / Sample Artist / Sample Seller / Sample Studio는 가상 데이터이며 실제 사용자 목록을 사용하지 않았습니다. 1.6.0의 다섯 사이트 설정을 표시합니다.
 05-dust-demo.png와 docs/assets/animation.gif: 실제 effects.js를 예시 카드에 적용한 시연입니다. 실제 사이트 캡처가 아닙니다.
 모든 제출용 PNG는 1280×800입니다. 위 캡션은 확장 프로그램의 사이트 내 UI가 아닙니다.
+
+2026-12-28 · ../ja/management.png, ../ja/dark.png는 일본어 Chromium 임시 프로필에 1.9.0을 로드한 뒤 가상의 판매자 5개로 촬영한 관리 화면입니다.

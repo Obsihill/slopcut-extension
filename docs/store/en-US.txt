@@ -21,7 +21,7 @@ Features
 
 Your list and settings stay in the current browser profile. The extension has no developer-operated server, analytics, advertising trackers, or sign-up requirement. Exported backup files are controlled by you.
 
-The name is displayed as 딸깍컷 in Korean and SlopCut otherwise. The management interface, button labels, and status messages currently use Korean; the blocking button is labeled 차단.
+The name is displayed as 딸깍컷 in Korean and SlopCut otherwise. The settings page, buttons and status messages follow your browser language in English, Japanese and Korean.
 
 Missing seller names for nearby cards and replacements may be read from public CGTrader product pages or TurboSquid previews. If the website blocks those requests, a label may be delayed or unavailable.
 

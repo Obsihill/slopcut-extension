@@ -30,6 +30,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--face); color: var(--text); font: 12px Tahoma, "굴림", Gulim, sans-serif; }
+:lang(ja) body { font-family: Tahoma, "MS UI Gothic", Meiryo, sans-serif; }
 main { min-height: 100vh; display: flex; flex-direction: column; }
 h1, h2, p { margin: 0; }
 h1 { font-size: 13px; font-weight: bold; }
@@ -59,7 +60,7 @@ button:disabled { color: var(--muted); cursor: default; }
 .list-panel { display: flex; flex-direction: column; flex: 1; min-height: 160px; }
 .list-toolbar { justify-content: space-between; }
 #count { margin-left: 6px; font-weight: normal; }
-.list-controls { display: flex; gap: 5px; }
+.list-controls { display: flex; gap: 5px; max-width: 100%; }
 #search { width: 200px; }
 .list-view { flex: 1; background: var(--paper); border: 1px solid var(--edge); border-top-color: var(--shadow); border-left-color: var(--shadow); }
 .column-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 86px; background: var(--face); border-bottom: 1px solid var(--edge); }
@@ -85,6 +86,7 @@ footer { padding: 3px 6px; border-top: 1px solid var(--edge); color: var(--muted
   .theme-control { margin-left: 0; }
   .publisher-field { flex-basis: 100%; }
   .list-controls { flex-wrap: wrap; }
+  #clear { margin-left: 0; white-space: normal; }
   #search { width: 170px; }
   .column-heading { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 80px; }
   #list li { grid-template-columns: minmax(0, 1fr) 80px; }

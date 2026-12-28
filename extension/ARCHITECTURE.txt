@@ -73,9 +73,9 @@ IntersectionObserver로 화면 가까운 카드만 읽고 동시 요청 2개, 8�
 - v1/v2 백업을 현재 목록에 합치고 사이트+ID 기준 중복 제거.
 - 잘못된 항목이 포함된 가져오기 요청은 저장 전에 전체 거부.
 
-_locales/ko, _locales/en
+_locales/ko, _locales/ja, _locales/en
   이름·설명·툴바 제목의 브라우저 표준 현지화. 기본 로캘은 en.
-  한국어 관리 화면은 브라우저 로캘에 맞춰 브랜드 제목만 변경.
+  ASB.t로 관리 화면과 사이트 버튼, 오류 안내에 브라우저 표시 언어를 적용. 미지원 언어는 영어로 표시.
   기존 state, uiTheme 및 slopblock.theme 키를 유지하여 데이터 보존.
 
 ```

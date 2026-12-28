@@ -1,0 +1,188 @@
+{
+  "language": {
+    "message": "ja"
+  },
+  "extensionName": {
+    "message": "SlopCut"
+  },
+  "extensionDescription": {
+    "message": "BOOTHやUnity Asset Storeなどで販売者名の横に「ブロック」ボタンを追加し、選んだ販売者の商品を非表示にします。ブロックリストはブラウザ内で管理できます。"
+  },
+  "actionTitle": {
+    "message": "SlopCut · ブロックリストを管理"
+  },
+  "optionsTitle": {
+    "message": "SlopCut - ブロックリストの管理"
+  },
+  "block": {
+    "message": "ブロック"
+  },
+  "hideProducts": {
+    "message": "{0} の商品を非表示にする"
+  },
+  "hideAssets": {
+    "message": "{0} のアセットを非表示にする"
+  },
+  "blockSeller": {
+    "message": "{0} をブロック"
+  },
+  "retry": {
+    "message": "再試行"
+  },
+  "retrySeller": {
+    "message": "{0} をブロックできませんでした。もう一度お試しください。"
+  },
+  "saveFailed": {
+    "message": "変更を保存できませんでした。"
+  },
+  "reload": {
+    "message": "SlopCut が応答しません。ページを再読み込みしてください。"
+  },
+  "invalidSeller": {
+    "message": "選択したサイトの販売者のURLまたはIDを正しく入力してください。"
+  },
+  "unsupportedSite": {
+    "message": "このサイトには対応していません。"
+  },
+  "invalidTheme": {
+    "message": "有効なテーマを選択してください。"
+  },
+  "invalidBackup": {
+    "message": "バックアップの形式とサイズを確認してください。"
+  },
+  "publisherName": {
+    "message": "パブリッシャー #{0}"
+  },
+  "shopExample": {
+    "message": "https://shop.booth.pm/ またはショップID"
+  },
+  "sellerExample": {
+    "message": "販売者ID"
+  },
+  "enabledLabel": {
+    "message": "商品を非表示にする"
+  },
+  "themeLabel": {
+    "message": "テーマ"
+  },
+  "systemTheme": {
+    "message": "ブラウザに合わせる"
+  },
+  "lightTheme": {
+    "message": "ライト"
+  },
+  "darkTheme": {
+    "message": "ダーク"
+  },
+  "themeSaved": {
+    "message": "テーマを保存しました。"
+  },
+  "manualAdd": {
+    "message": "販売者を手動で追加"
+  },
+  "siteLabel": {
+    "message": "サイト"
+  },
+  "nameLabel": {
+    "message": "名前"
+  },
+  "optional": {
+    "message": "任意"
+  },
+  "addBlock": {
+    "message": "ブロックする"
+  },
+  "listTitle": {
+    "message": "ブロックリスト"
+  },
+  "countUnit": {
+    "message": "件"
+  },
+  "siteCount": {
+    "message": "{0}件"
+  },
+  "siteFilter": {
+    "message": "サイトで絞り込む"
+  },
+  "allSites": {
+    "message": "すべてのサイト"
+  },
+  "searchLabel": {
+    "message": "ブロックリストを検索"
+  },
+  "searchHint": {
+    "message": "名前またはIDで検索"
+  },
+  "sellerColumn": {
+    "message": "販売者"
+  },
+  "infoColumn": {
+    "message": "サイト / ID / 追加日"
+  },
+  "actionsColumn": {
+    "message": "操作"
+  },
+  "listLabel": {
+    "message": "ブロックした販売者"
+  },
+  "exportBackup": {
+    "message": "バックアップを書き出す"
+  },
+  "importBackup": {
+    "message": "バックアップを読み込む"
+  },
+  "clearAll": {
+    "message": "すべて解除"
+  },
+  "localNotice": {
+    "message": "ブロックリストはこのブラウザに保存されます。"
+  },
+  "noMatches": {
+    "message": "条件に一致する販売者はいません。"
+  },
+  "emptyList": {
+    "message": "ブロックした販売者はいません。販売者名の横にある「ブロック」を押すと追加できます。"
+  },
+  "dateAdded": {
+    "message": "{0} に追加"
+  },
+  "unblock": {
+    "message": "解除"
+  },
+  "unblockSeller": {
+    "message": "{0} のブロックを解除"
+  },
+  "unblocked": {
+    "message": "{0} のブロックを解除しました。"
+  },
+  "clearSite": {
+    "message": "{0} のブロックをすべて解除"
+  },
+  "sellerAdded": {
+    "message": "販売者をブロックしました。開いているストアのページにもすぐに反映されます。"
+  },
+  "visibilityChanged": {
+    "message": "非表示の設定を変更しました。"
+  },
+  "siteChanged": {
+    "message": "{0} の非表示設定を変更しました。"
+  },
+  "confirmClear": {
+    "message": "{0} のブロックをすべて解除しますか？ 対象は{1}件です。事前にバックアップを書き出せます。"
+  },
+  "cleared": {
+    "message": "選択した販売者のブロックを解除しました。"
+  },
+  "exported": {
+    "message": "すべてのサイトのブロックリストを書き出しました。"
+  },
+  "backupTooLarge": {
+    "message": "バックアップファイルは2MB以下にしてください。"
+  },
+  "invalidFile": {
+    "message": "有効なブロックリストのJSONファイルを選択してください。"
+  },
+  "imported": {
+    "message": "バックアップを現在のブロックリストに統合しました。"
+  }
+}

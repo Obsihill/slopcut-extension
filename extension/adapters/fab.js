@@ -56,7 +56,7 @@
     v.timer = setTimeout(release,8000);
   }
   (globalThis.ASBAdapters ||= []).push({
-    site:'fab', label:'Fab', noun:'상품', home:'https://www.fab.com/',
+    site:'fab', label:'Fab', home:'https://www.fab.com/',
     matches:loc => ['www.fab.com','fab.com'].includes(loc.hostname) && !/^\/(?:portal|library|wishlist|cart|checkout|account|publish)(?:\/|$)/i.test(loc.pathname),
     isDetail:loc => /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:listings|bundles)\/[^/]+\/?$/i.test(loc.pathname),
     selector:'a[href*="/sellers/"]',

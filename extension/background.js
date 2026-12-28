@@ -20,14 +20,14 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
         state.blocked = state.blocked.filter(e => ASB.key(e) !== ASB.key(item));
       } else if (message.type === 'enabled') state.enabled = Boolean(message.enabled);
       else if (message.type === 'siteEnabled') {
-        if (!Object.hasOwn(ASB.sites, message.site)) throw new Error('지원하지 않는 사이트입니다.');
+        if (!Object.hasOwn(ASB.sites, message.site)) throw new Error(ASB.t('unsupportedSite'));
         state.sitesEnabled[message.site] = Boolean(message.enabled);
       } else if (message.type === 'clear') {
-        if (message.site && !Object.hasOwn(ASB.sites, message.site)) throw new Error('지원하지 않는 사이트입니다.');
+        if (message.site && !Object.hasOwn(ASB.sites, message.site)) throw new Error(ASB.t('unsupportedSite'));
         state.blocked = message.site ? state.blocked.filter(e => e.site !== message.site) : [];
       }
       else if (message.type === 'import') {
-        if (!Array.isArray(message.entries) || message.entries.length > 10000) throw new Error('백업 목록 형식 또는 크기를 확인하세요.');
+        if (!Array.isArray(message.entries) || message.entries.length > 10000) throw new Error(ASB.t('invalidBackup'));
         const merged = new Map(state.blocked.map(e => [ASB.key(e), e]));
         for (const e of message.entries) { const item = ASB.entry(e); merged.set(ASB.key(item), item); }
         state.blocked = [...merged.values()];

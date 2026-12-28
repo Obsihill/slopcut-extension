@@ -16,7 +16,7 @@
     return id && name ? {site:'turbosquid',id,name} : null;
   });
   (globalThis.ASBAdapters ||= []).push({
-    site:'turbosquid', label:'TurboSquid', noun:'상품', home:'https://www.turbosquid.com/3d-models',
+    site:'turbosquid', label:'TurboSquid', home:'https://www.turbosquid.com/3d-models',
     matches:loc => ['www.turbosquid.com','turbosquid.com'].includes(loc.hostname) && !/^\/(?:Login|cart|checkout|Download|account|PublishYourStuff|help)(?:\/|$)/i.test(loc.pathname),
     isDetail:loc => /^\/3d-models\/[^/]+-\d+\/?$/i.test(loc.pathname),
     selector:'a[data-testid="artist-search-link"], a[data-click-event-label-of-event-value="contributorName"][href*="/Search/Artists/"], [data-asb-seller-row] > a',

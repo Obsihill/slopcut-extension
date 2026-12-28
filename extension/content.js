@@ -10,6 +10,14 @@
     state = value;
     blocked = new Set(value.blocked.filter(item => item.site === adapter.site).map(ASB.key));
   }
+  const {t,language} = ASB;
+  function labelButton(b,item) {
+    b.lang = language;
+    b.dataset.seller = ASB.key(item);
+    b.textContent = t('block');
+    b.title = t(adapter.site === 'unity' ? 'hideAssets' : 'hideProducts',item.name);
+    b.setAttribute('aria-label',t('blockSeller',item.name));
+  }
   const activeSellers = new Set();
   const isEnabled = () => state.enabled && state.sitesEnabled[adapter.site] !== false;
   function sellerCards(key) {
@@ -52,18 +60,12 @@
       function attach(a,item) {
         if (buttons.has(a)) {
           const b = buttons.get(a);
-          if (b.dataset.seller !== ASB.key(item)) {
-            b.dataset.seller = ASB.key(item); b.textContent = '차단';
-            b.title = `${item.name} 판매자 ${adapter.noun} 숨기기`;
-            b.setAttribute('aria-label', `${item.name} 차단`);
-          }
+          if (b.dataset.seller !== ASB.key(item)) labelButton(b,item);
           adapter.prepare?.(a); return;
         }
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'asb-button'; b.textContent = '차단';
-        b.dataset.seller = ASB.key(item);
-        b.title = `${item.name} 판매자 ${adapter.noun} 숨기기`;
-        b.setAttribute('aria-label', `${item.name} 차단`);
+        b.type = 'button'; b.className = 'asb-button';
+        labelButton(b,item);
         b.addEventListener('click', async e => {
           e.preventDefault(); e.stopPropagation();
           const current = adapter.publisher(a); if (!current) return;
@@ -91,9 +93,9 @@
               else commit();
             } catch { commit(); }
           } catch (error) {
-            b.textContent = '다시 시도';
-            b.title = error.message || '저장하지 못했습니다.';
-            b.setAttribute('aria-label', `${current.name} 차단 실패, 다시 시도`);
+            b.textContent = t('retry');
+            b.title = [t('saveFailed'),error.message].filter(Boolean).join(' ');
+            b.setAttribute('aria-label', t('retrySeller',current.name));
           } finally { activeSellers.delete(key); b.disabled = false; }
         });
         a.after(b); buttons.set(a,b); adapter.prepare?.(a);

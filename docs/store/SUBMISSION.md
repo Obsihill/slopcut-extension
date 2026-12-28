@@ -1,6 +1,6 @@
 # Edge 제출 안내
 
-제출 버전: 1.6.1 · 이름: 한국어 딸깍컷 / 영어 SlopCut · 저장소: slopcut-extension
+제출 준비 버전: 1.9.0 · 이름: 한국어 딸깍컷 / 일본어·영어 SlopCut · 저장소: slopcut-extension
 
 2026-10-20: BOOTH 추천 카드 호환 수정 1.6.1을 제출했고 **In review**를 확인했습니다. 기존 1.6.0은 **Live**입니다.
 
@@ -9,7 +9,7 @@
 ## 파일 선택
 
 - `dist/SlopCut-1.6.1-edge.zip`: Edge에 업로드할 확장 패키지. ZIP 최상위에 manifest.json이 있습니다.
-- `ko-KR.txt`, `en-US.txt`: 각 언어의 상세 소개, 짧은 설명, 검색어.
+- `ko-KR.txt`, `en-US.txt`, `ja-JP.txt`: 각 언어의 상세 소개, 짧은 설명, 검색어.
 - `privacy-answers.txt`: 단일 목적, 권한, 원격 코드, 데이터 처리 설명.
 - `reviewer-notes.txt`: 심사자용 재현 절차.
 - `icons/logo-300.png`: 스토어 로고.
@@ -36,7 +36,7 @@ GitHub Pages는 main /docs에서 공개되며, 업데이트를 제출할 때도 
 4. 공개된 개인정보처리방침 URL을 로그아웃 상태에서도 열 수 있는지 확인합니다.
 5. Edge Partner Center의 기존 SlopCut에서 Update를 선택하고 확장 ZIP을 업로드합니다.
 6. 기본 카테고리는 현재 대시보드의 생산성(Productivity) 계열 중 적절한 항목을 선택합니다.
-7. 한국어·영어 소개와 로고, 스크린샷을 등록합니다. 영문 소개에는 한국어 기능 UI임을 고지했습니다.
+7. 한국어·일본어·영어 소개와 로고, 스크린샷을 등록합니다. 일본어 관리 화면은 ja/management.png를 사용합니다.
 8. 개인정보 항목에 실제 처리 방식과 일치하는 답변 및 공개된 개인정보처리방침 URL을 입력합니다.
 9. 심사 메모 입력란의 2,000자 제한에 맞춰 reviewer-notes.txt의 변경 사항과 검증 절차를 요약하고, 제출 내용을 검토한 뒤 제출합니다.
 

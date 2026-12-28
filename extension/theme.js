@@ -26,7 +26,7 @@ globalThis.SlopCutTheme = (() => {
   document.addEventListener('DOMContentLoaded', () => apply(preference), {once:true});
   const ready = chrome.storage.local.get('uiTheme').then(data => apply(data.uiTheme)).catch(() => {});
   async function set(value) {
-    if (!values.includes(value)) throw new Error('올바른 테마를 선택하세요.');
+    if (!values.includes(value)) throw new Error(ASB.t('invalidTheme'));
     await chrome.storage.local.set({uiTheme:value});
     apply(value);
   }

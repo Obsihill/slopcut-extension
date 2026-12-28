@@ -1,4 +1,7 @@
 {
+  "language": {
+    "message": "ko"
+  },
   "extensionName": {
     "message": "딸깍컷"
   },
@@ -10,5 +13,176 @@
   },
   "optionsTitle": {
     "message": "딸깍컷 - 차단 목록 관리"
+  },
+  "block": {
+    "message": "차단"
+  },
+  "hideProducts": {
+    "message": "{0} 판매자 상품 숨기기"
+  },
+  "hideAssets": {
+    "message": "{0} 판매자 에셋 숨기기"
+  },
+  "blockSeller": {
+    "message": "{0} 차단"
+  },
+  "retry": {
+    "message": "다시 시도"
+  },
+  "retrySeller": {
+    "message": "{0} 차단 실패, 다시 시도"
+  },
+  "saveFailed": {
+    "message": "저장하지 못했습니다."
+  },
+  "reload": {
+    "message": "확장 프로그램 응답이 없습니다. 페이지를 새로고침하세요."
+  },
+  "invalidSeller": {
+    "message": "선택한 사이트의 올바른 판매자 URL 또는 ID를 입력하세요."
+  },
+  "unsupportedSite": {
+    "message": "지원하지 않는 사이트입니다."
+  },
+  "invalidTheme": {
+    "message": "올바른 테마를 선택하세요."
+  },
+  "invalidBackup": {
+    "message": "백업 목록 형식 또는 크기를 확인하세요."
+  },
+  "publisherName": {
+    "message": "제작자 #{0}"
+  },
+  "shopExample": {
+    "message": "https://상점명.booth.pm/ 또는 상점명"
+  },
+  "sellerExample": {
+    "message": "판매자"
+  },
+  "enabledLabel": {
+    "message": "상품 숨기기"
+  },
+  "themeLabel": {
+    "message": "테마"
+  },
+  "systemTheme": {
+    "message": "브라우저 설정"
+  },
+  "lightTheme": {
+    "message": "라이트"
+  },
+  "darkTheme": {
+    "message": "다크"
+  },
+  "themeSaved": {
+    "message": "테마 설정을 저장했습니다."
+  },
+  "manualAdd": {
+    "message": "판매자 직접 추가"
+  },
+  "siteLabel": {
+    "message": "사이트"
+  },
+  "nameLabel": {
+    "message": "이름"
+  },
+  "optional": {
+    "message": "선택 입력"
+  },
+  "addBlock": {
+    "message": "차단 추가"
+  },
+  "listTitle": {
+    "message": "차단 목록"
+  },
+  "countUnit": {
+    "message": "명"
+  },
+  "siteCount": {
+    "message": "{0}명 차단"
+  },
+  "siteFilter": {
+    "message": "차단 목록 사이트"
+  },
+  "allSites": {
+    "message": "전체 사이트"
+  },
+  "searchLabel": {
+    "message": "차단 목록 검색"
+  },
+  "searchHint": {
+    "message": "이름 / ID 검색"
+  },
+  "sellerColumn": {
+    "message": "판매자"
+  },
+  "infoColumn": {
+    "message": "사이트 / ID / 추가일"
+  },
+  "actionsColumn": {
+    "message": "관리"
+  },
+  "listLabel": {
+    "message": "차단한 판매자"
+  },
+  "exportBackup": {
+    "message": "백업 내보내기"
+  },
+  "importBackup": {
+    "message": "백업 가져오기"
+  },
+  "clearAll": {
+    "message": "전체 해제"
+  },
+  "localNotice": {
+    "message": "차단 목록은 이 브라우저에 저장됩니다."
+  },
+  "noMatches": {
+    "message": "이 조건에 맞는 차단 판매자가 없습니다."
+  },
+  "emptyList": {
+    "message": "아직 차단한 판매자가 없습니다. 판매자 이름 옆 차단 버튼으로 추가하세요."
+  },
+  "dateAdded": {
+    "message": "{0} 추가"
+  },
+  "unblock": {
+    "message": "차단 해제"
+  },
+  "unblockSeller": {
+    "message": "{0} 차단 해제"
+  },
+  "unblocked": {
+    "message": "{0} 차단을 해제했습니다."
+  },
+  "clearSite": {
+    "message": "{0} 전체 해제"
+  },
+  "sellerAdded": {
+    "message": "판매자를 차단했습니다. 열린 스토어 페이지에도 바로 반영됩니다."
+  },
+  "visibilityChanged": {
+    "message": "숨김 설정을 변경했습니다."
+  },
+  "siteChanged": {
+    "message": "{0} 숨김 설정을 변경했습니다."
+  },
+  "confirmClear": {
+    "message": "{0} 판매자 {1}명의 차단을 모두 해제할까요? 먼저 백업을 내보낼 수 있습니다."
+  },
+  "cleared": {
+    "message": "선택한 차단 목록을 해제했습니다."
+  },
+  "exported": {
+    "message": "전체 사이트의 차단 목록 백업을 내보냈습니다."
+  },
+  "backupTooLarge": {
+    "message": "백업 파일은 2MB 이하여야 합니다."
+  },
+  "invalidFile": {
+    "message": "올바른 차단 목록 JSON 파일을 선택하세요."
+  },
+  "imported": {
+    "message": "백업을 현재 차단 목록에 합쳤습니다."
   }
 }

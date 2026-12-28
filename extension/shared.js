@@ -1,5 +1,13 @@
 /* Shared by isolated content scripts, options, and the service worker. */
 globalThis.ASB = (() => {
+  // Cache extension strings once per context. Seller names are always plain text.
+  const strings = new Map();
+  function t(key, ...args) {
+    if (!strings.has(key)) strings.set(key, chrome.i18n.getMessage(key));
+    const text = strings.get(key);
+    return args.length ? text.replace(/\{(\d+)\}/g, (_,i) => args[i]) : text;
+  }
+  const language = t('language');
   const sites = Object.freeze({unity: 'Unity Asset Store', booth: 'BOOTH', cgtrader: 'CGTrader', fab: 'Fab', turbosquid: 'TurboSquid'});
   const defaults = () => ({version: 2, enabled: true, sitesEnabled: Object.fromEntries(Object.keys(sites).map(site => [site,true])), blocked: []});
   function publisherId(value) {
@@ -54,13 +62,18 @@ globalThis.ASB = (() => {
     if (site === 'unity') return `https://assetstore.unity.com/publishers/${id}`;
     return `https://${profiles[site].host}/${profiles[site].path}/${encodeURIComponent(id)}`;
   };
-  const placeholders = Object.freeze({unity:'https://assetstore.unity.com/publishers/12345', booth:'https://상점명.booth.pm/ 또는 상점명', cgtrader:'https://www.cgtrader.com/designers/판매자', fab:'https://www.fab.com/sellers/판매자', turbosquid:'https://www.turbosquid.com/Search/Artists/판매자'});
+  const placeholders = Object.freeze({
+    unity:'https://assetstore.unity.com/publishers/12345', booth:t('shopExample'),
+    cgtrader:'https://www.cgtrader.com/designers/'+t('sellerExample'),
+    fab:'https://www.fab.com/sellers/'+t('sellerExample'),
+    turbosquid:'https://www.turbosquid.com/Search/Artists/'+t('sellerExample')
+  });
   function entry(value) {
     const site = value?.site ?? 'unity'; // v1 backups and stored entries belong to Unity.
     const id = sellerId(site, value?.id);
-    if (!id) throw new Error('선택한 사이트의 올바른 판매자 URL 또는 ID를 입력하세요.');
-    return {site, id, name: String(value?.name || (site === 'unity' ? `제작자 #${id}` : id)).trim().slice(0, 200) || id,
-      addedAt: Number.isFinite(value?.addedAt) ? value.addedAt : Date.now()};
+    if (!id) throw new Error(t('invalidSeller'));
+    return {site, id, name: String(value?.name || (site === 'unity' ? t('publisherName',id) : id)).trim().slice(0, 200) || id,
+      addedAt: Number.isFinite(value?.addedAt) && Math.abs(value.addedAt) <= 8640000000000000 ? value.addedAt : Date.now()};
   }
   function normalize(value) {
     const entries = new Map();
@@ -74,8 +87,8 @@ globalThis.ASB = (() => {
   async function read() { return normalize((await chrome.storage.local.get('state')).state); }
   async function request(type, payload = {}) {
     const result = await chrome.runtime.sendMessage({type, ...payload});
-    if (!result?.ok) throw new Error(result?.error || '확장 프로그램 응답이 없습니다. 페이지를 새로고침하세요.');
+    if (!result?.ok) throw new Error(result?.error || t('reload'));
     return result.state;
   }
-  return {sites, placeholders, defaults, publisherId, boothId, sellerId, key, sellerUrl, entry, normalize, read, request};
+  return {t, language, sites, placeholders, defaults, publisherId, boothId, sellerId, key, sellerUrl, entry, normalize, read, request};
 })();
