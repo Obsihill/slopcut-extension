@@ -1,4 +1,4 @@
-Partner Center privacy answers — SlopCut 1.6.0
+Partner Center privacy answers — SlopCut 1.9.0
 
 Single purpose (English)
 Hide product listings from sellers explicitly chosen by the user on Unity Asset Store, BOOTH, CGTrader, Fab and TurboSquid, with a local list for managing those choices.
@@ -13,9 +13,10 @@ Content-script site access justification
 https://assetstore.unity.com/* : identify publisher links and product cards, insert a user-operated Block button, and hide cards matching the local blocked list.
 https://booth.pm/* : the same functionality for BOOTH marketplace listings and product detail pages.
 https://*.booth.pm/* : identify BOOTH shop subdomains and compatible custom shop product cards. Runtime adapters exclude account, checkout, admin and conversation screens.
-https://www.cgtrader.com/* and https://cgtrader.com/* : read seller profile links and card itemBrand metadata.
+https://www.cgtrader.com/* and https://cgtrader.com/* : read seller profile links and product metadata. Use same-origin public product pages for missing seller details on nearby items and replacements.
 https://www.fab.com/* and https://fab.com/* : read seller labels on product cards and main detail-page seller badges.
-https://www.turbosquid.com/* and https://turbosquid.com/* : read seller links and request same-origin public card previews near the viewport when cards lack seller metadata.
+https://www.turbosquid.com/* and https://turbosquid.com/* : read seller links and request same-origin public card previews for nearby items and replacements when cards lack seller metadata.
+For paginated listings, SlopCut reads up to five subsequent same-origin pages under the same filters. Tab sessionStorage holds a query fingerprint, product IDs and page numbers for deduplication. Fab uses its native infinite scroll. All localized strings are packaged locally.
 There is no separate host_permissions entry, activeTab, scripting, cookies, history, webRequest or downloads API permission. Site access is declared by static content-script matches.
 
 Remote code

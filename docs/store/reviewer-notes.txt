@@ -1,31 +1,8 @@
-SlopCut / 딸깍컷 1.9.0 — certification notes
+SlopCut 1.9.0 adds Japanese localization and English controls. Browser UI language determines the labels. The package also includes backfill for Unity Asset Store, BOOTH, CGTrader, TurboSquid and Fab. Permissions and supported domains are unchanged.
 
-No extension account, subscription, payment, test credentials, or developer server is required. Public marketplace pages can be used.
+Test steps for the language-specific controls and conditional backfill:
+1. Use a browser with Japanese UI and open https://booth.pm/ja/search/VRChat or https://assetstore.unity.com/search?q=chair. On a page with more results, click ブロック next to a seller. The English control is Block and the Korean control is 차단.
+2. Matching products dissolve and disappear without reloading. Products from following pages may appear at the end. Fab uses the site's own infinite scroll.
+3. Open the extension toolbar icon. In Japanese, the window title is SlopCut - ブロックリストの管理. The selected seller appears in the list. Click 解除 to unblock and verify the list updates in the other tab.
 
-1. Open https://assetstore.unity.com/ko-KR/listing and wait for product cards.
-2. Each supported seller label has a small button labeled Block (Japanese ブロック, Korean 차단). Click one.
-3. The selected seller's visible cards dissolve for about 0.9 seconds, then hide. Other cards move into place. The listing is not reloaded.
-4. Reload: the same seller's cards should be hidden immediately.
-5. Repeat on https://booth.pm/ko/browse/3D%20Environments%20/%20World using an unblocked seller.
-6. Open a product detail page. Blocking its MAIN seller waits for the effect and then navigates back, or to the marketplace home when there is no previous history entry. Blocking a seller on a recommendation card only hides matching cards.
-7. Click the extension toolbar icon to open the management page. Search/filter sellers, disable hiding per site or globally, and unblock a seller using Unblock (Japanese 解除, Korean 차단 해제). The affected open tabs update without reload.
-8. Export a JSON backup and import it: valid entries merge with the current list. The extension has no downloads API permission; export uses a user-initiated browser download.
-9. Select browser/system, light, or dark appearance. The default follows prefers-color-scheme. Theme preference is stored separately from seller state.
-
-Korean UI uses the name 딸깍컷. Other locales use SlopCut. The extension uses packaged English, Japanese or Korean strings according to browser UI language.
-Click effects intentionally play even when OS reduced motion is enabled, following the publisher's design. Hidden tabs skip the effect, and at most eight visible regions animate. Previously blocked sellers and blocks from other tabs hide immediately.
-
-The extension only hides local display elements: no marketplace account action, purchase, report, AI classification, or moderation request occurs. Result counts/page numbers remain the website's values. Custom BOOTH themes and site markup changes may affect compatibility.
-
-Management screenshots use clearly labeled sample records; the dust screenshot uses sample product cards. The Unity and BOOTH button screenshots are cropped captures of the real pages. Third-party product imagery is incidental to explaining the extension and does not imply endorsement or an adverse evaluation of a seller.
-
-1.6.0 additional site checks:
-- https://www.cgtrader.com/search?keywords=chair: card itemBrand metadata supplies the generated seller row. Product details use the Created by seller label.
-- https://www.fab.com/search?q=chair: seller links on cards and the main detail-page badge have adjacent buttons. Client-side navigation and new cards are observed.
-- https://www.turbosquid.com/Search/3D-Models/chair: public quick-preview HTML supplies seller labels for nearby cards, with two concurrent same-origin requests at most. Scroll for more cards. Failed or blocked previews show no fabricated seller control.
-- Browser permission updates cover only these three additional marketplace domains (www and apex). No new API permissions.
-
-1.6.1 BOOTH compatibility fix:
-- On https://booth.pm/ko, the recommendation grid now uses React .item-card-wrapper cells. Seller buttons appear beside shop names and matching complete cells dissolve and hide without reloading.
-- Legacy search cards, main detail seller and shop themes remain supported. Recommendation-card blocks on detail pages do not navigate back.
-- No additional permissions, data access, remote code or storage schema changes.
+No test credentials are needed. The extension reads up to five subsequent same-origin result pages to fill gaps. It temporarily keeps a query fingerprint, product IDs and page numbers in the tab's sessionStorage to avoid duplicates. Missing sellers may be read from public CGTrader product pages or TurboSquid previews for nearby items or replacements, with two concurrent lookups at most. If a site restricts access, some buttons or replacements may be unavailable. No list is sent to a developer server or a marketplace. No remote code is executed.
