@@ -26,6 +26,12 @@ adapters/unity.js, booth.js, cgtrader.js, fab.js, turbosquid.js
   cardFor(anchor): 숨길 상품 카드 전체 또는 null(상세 본문 유지).
   extraCards(document): 판매자 이름이 없는 상점 테마의 상품 카드 식별(선택).
 
+adapters/booth-pages.js
+  refill(blocked, active, refresh): BOOTH 검색 목록에서 차단·중복 수만큼 다음 장의 상품을 보충.
+  동일 검색 조건의 다음 링크만 최대 5장까지 순차 요청. 표시용 요소와 링크만 새로 생성.
+  탭 sessionStorage에 검색 조건의 해시와 앞당겨 본 상품 ID 및 페이지 번호를 임시 보관.
+  차단 해제·비활성화 시 보충 카드를 줄이고, 화면 전환 시 이전 응답을 무시.
+
 content.js + content.css
   공통 실행 엔진: 어댑터 선택, 차단 버튼 생성, 카드 숨김, 변경 관찰, 상세에서 차단 후 나가기.
   storage.onChanged로 관리 페이지 및 다른 탭의 변경을 실시간 반영.

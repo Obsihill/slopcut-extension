@@ -7,6 +7,47 @@ const root = path.resolve(__dirname,'../extension');
 const markets = require('./marketplace-fixtures.cjs');
 const modernBoothCard = require('./booth-fixtures.cjs').card;
 let browser;
+
+test('BOOTH sequential pages fill after the effect and skip previously displayed items',async t=>{
+  const context=await browser.newContext(); t.after(()=>context.close());
+  const p=await context.newPage(); p.setDefaultTimeout(5000);
+  const results=[[1,2,3],[3,4,5],[6,7,8]];
+  const base='https://booth.pm/ko/search/demo?sort=new';
+  const requests=[];
+  await p.route('**/*',route=>{
+    const req=route.request(),n=Number(new URL(req.url()).searchParams.get('page')||1);
+    if(req.resourceType()==='fetch')requests.push(n);
+    const cards=results[n-1].map(i=>card(i===1?'bad':'seller'+i,i).replace('<li ','<li class="item-card" data-product-id="'+i+'" ')).join('');
+    const next=n<3?'<a rel="next" href="'+base+'&page='+(n+1)+'">Next</a>':'';
+    return route.fulfill({contentType:'text/html',body:'<main class="market-items"><ul>'+cards+'</ul><div class="pager">'+next+'</div></main>'});
+  });
+  const open=async n=>{
+    await p.goto(base+'&page='+n);
+    await p.evaluate(n=>{
+      const state={enabled:true,sitesEnabled:{booth:true},blocked:n===1?[]:[{site:'booth',id:'bad'}]};
+      const listeners=[];
+      window.chrome={storage:{local:{get:async()=>({state})},onChanged:{addListener:f=>listeners.push(f)}},runtime:{
+        sendMessage:async m=>{state.blocked.push(m.publisher);listeners.forEach(f=>f({state:{newValue:state}},'local'));return {ok:true,state};}
+      }};
+    },n);
+    await p.addStyleTag({path:path.join(root,'content.css')});
+    for(const file of JSON.parse(fs.readFileSync(path.join(root,'manifest.json'))).content_scripts[0].js)await p.addScriptTag({path:path.join(root,file)});
+  };
+  const ids=()=>p.locator('li:visible').evaluateAll(els=>els.map(e=>e.dataset.productId));
+  await open(1);
+  await p.locator('#card-1 .asb-button').click();
+  await p.waitForSelector('[data-asb-dissolving]');
+  assert.deepEqual(await ids(),['1','2','3']);
+  await p.waitForSelector('[data-asb-fill] .asb-button');
+  assert.deepEqual(await ids(),['2','3','4']);
+  await open(2);
+  await p.waitForSelector('[data-asb-fill] .asb-button');
+  assert.deepEqual(await ids(),['5','6','7']);
+  await open(3);
+  await p.waitForSelector('#card-8 .asb-button');
+  assert.deepEqual(await ids(),['8']);
+  assert.deepEqual(requests,[2,3]);
+});
 test('BOOTH React cards keep seller buttons beside names and dissolve complete grid cells without navigation',async t=>{
   const context=await browser.newContext({viewport:{width:1100,height:700}});t.after(()=>context.close());
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));t.after(()=>assert.deepEqual(errors,[]));

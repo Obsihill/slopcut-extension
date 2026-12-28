@@ -25,6 +25,7 @@
       adapter.discover?.(document);
       const blocked = new Set(state.blocked.map(ASB.key));
       for (const el of document.querySelectorAll('[data-asb-hidden]')) el.removeAttribute('data-asb-hidden');
+      adapter.refill?.(isEnabled() ? blocked : new Set(), activeSellers, schedule);
       for (const [a,b] of buttons) {
         const item = a.isConnected ? adapter.publisher(a) : null;
         if (!item || blocked.has(ASB.key(item)) || b.previousElementSibling !== a || !b.isConnected) {

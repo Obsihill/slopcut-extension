@@ -131,6 +131,61 @@ const boothCard = (seller,id=1) => `<li class="item-card l-card"><div class="ite
 const boothDetail = `<main><div class="flex"><a data-product-list="from market_show via market_item_detail to shop_index" href="https://n0m.booth.pm/"><img alt="NØM"><span>NØM</span></a><a href="https://n0m.booth.pm/cart">cart</a></div><h2 id="product-title">Overdose</h2><div id="description"><a href="https://mio3works.booth.pm/items/4013951">other product</a><a href="https://other.booth.pm/">other store in description</a></div><ul>${boothCard('n0m',2)}</ul></main>`;
 const modernBoothCard = require('./booth-fixtures.cjs').card;
 
+const listing = (cards,next) => '<div class="market-items"><ul>'+cards+'</ul><div class="pager">'+
+  (next?'<a rel="next" href="'+next+'">Next</a>':'')+'</div></div>';
+const listUrl = 'https://booth.pm/ko/search/avatar?sort=new';
+const resultUrl = n => listUrl+'&page='+n;
+const shown = d => [...d.querySelectorAll('li:not([data-asb-hidden]) .item-card__wrap')].map(c=>c.id);
+test('BOOTH fills in order, skips duplicates and blocked shops, reuses cards, and restores originals', async t=>{
+  const calls=[],e=environment();
+  const pages=[listing(boothCard('bad',4)+boothCard('keep',2)+boothCard('fresh',5),resultUrl(3)),
+    listing(boothCard('new',6)+boothCard('new',7))];
+  const fetch=async(url,opts)=>{
+    calls.push(url);assert.equal(opts.credentials,'same-origin');assert.equal(opts.redirect,'error');
+    return {ok:true,text:async()=>pages[calls.length-1]};
+  };
+  const dom=await e.tab(listing(boothCard('bad',1)+boothCard('keep',2)+boothCard('bad',3),resultUrl(2)),listUrl,false,{fetch});
+  t.after(()=>dom.window.close());
+  const d=dom.window.document;
+  assert.equal(calls.length,0);
+  d.querySelector('.asb-button').click();await settle();await settle();
+  assert.deepEqual(calls,[resultUrl(2),resultUrl(3)]);
+  assert.deepEqual(shown(d),['item_2','item_5','item_6']);
+  d.querySelector('#item_5 .asb-button').click();await settle();
+  assert.deepEqual(shown(d),['item_2','item_6','item_7']);
+  assert.equal(calls.length,2);
+  await e.ASB.request('unblock',{site:'booth',id:'bad'});await settle();
+  assert.deepEqual(shown(d),['item_1','item_2','item_3']);
+  assert.equal(d.querySelector('[data-asb-fill]'),null);
+});
+test('BOOTH rejects other origins, changed searches, skipped pages and scriptable card content',async t=>{
+  const calls=[],e=environment({blocked:[{site:'booth',id:'bad'}]});
+  const fetch=async url=>{
+    calls.push(url);
+    return {ok:true,text:async()=>listing(boothCard('new',8).replace('<img alt="product">','<img src="https://external.test/a" onerror="bad()"><script>bad()</script><a href="javascript:bad()">x</a>'))};
+  };
+  for(const next of ['https://other.test/ko/search/avatar?sort=new&page=2','?sort=popular&page=2',resultUrl(3),null,resultUrl(2)]) {
+    const dom=await e.tab(listing(boothCard('bad',1),next),listUrl,false,{fetch});t.after(()=>dom.window.close());
+    const d=dom.window.document;
+    if(next===resultUrl(2)) {
+      assert.deepEqual(shown(d),['item_8']);
+      assert.equal(d.querySelector('[data-asb-fill] :is(script,[onerror],[href^="javascript:"],[src])'),null);
+    }
+  }
+  assert.deepEqual(calls,[resultUrl(2)]);
+});
+test('BOOTH ignores a delayed response after pause and never loops on network failure',async t=>{
+  let resolve,calls=0;
+  const e=environment({blocked:[{site:'booth',id:'bad'}]});
+  const fetch=async()=>{if(++calls>1)throw Error('offline');return new Promise(r=>resolve=r);};
+  const dom=await e.tab(listing(boothCard('bad',1),resultUrl(2)),listUrl,false,{fetch});t.after(()=>dom.window.close());
+  await e.ASB.request('enabled',{enabled:false});await settle();
+  resolve({ok:true,text:async()=>listing(boothCard('other',2))});await settle();
+  assert.deepEqual(shown(dom.window.document),['item_1']);
+  await e.ASB.request('enabled',{enabled:true});await settle();await settle();
+  assert.deepEqual(shown(dom.window.document),[]);assert.equal(calls,2);
+});
+
 test('BOOTH React recommendations and legacy cards share blocks without navigating or selecting unrelated links',async t=>{
   const e=environment(),dom=await e.tab(`<main><div id="recommendations">${modernBoothCard('sample-shop',1)}${modernBoothCard('other-shop',2)}${modernBoothCard('sample-shop',3)}<div class="item-card-wrapper"><a href="https://accounts.booth.pm/">Account</a><a href="https://sample-shop.booth.pm/cart">Cart</a><a href="https://sample-shop.booth.pm/"><img alt="Avatar only"></a><a href="https://sample-shop.booth.pm.evil.test/">Lookalike</a></div></div><ul>${boothCard('sample-shop',4)}</ul><div id="description"><a href="https://unrelated.booth.pm/">Description shop</a></div></main>`,'https://booth.pm/ko');t.after(()=>dom.window.close());
   const d=dom.window.document;

@@ -13,6 +13,7 @@ SlopCut adds a small blocking button beside seller names on Unity Asset Store, B
 Features
 • Block sellers from listing cards and supported product detail pages.
 • Watch newly blocked cards dissolve into dark dust while remaining cards move into place without reloading the listing.
+• Fill gaps in BOOTH search results with items from following pages and skip them when paging forward in the same tab.
 • Pause hiding globally or for each supported site.
 • Search and filter your blocked list, add sellers by URL or ID, and unblock them.
 • Export a local JSON backup and merge a backup into your current list.

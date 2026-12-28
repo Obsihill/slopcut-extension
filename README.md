@@ -5,6 +5,8 @@
 보기 싫은 판매자, 딸깍 한 번으로 컷.
 
 판매자 이름 옆 **차단**을 누르면 그 판매자의 상품이 사라집니다.
+BOOTH 검색 목록에서는 빈자리에 다음 페이지 상품이 순서대로 들어옵니다.
+
 현재 지원: **Unity Asset Store · BOOTH · CGTrader · Fab · TurboSquid**<br>
 지원 사이트는 확장 중…
 
@@ -18,7 +20,7 @@
 
 [Microsoft Edge 스토어에서 설치](https://microsoftedge.microsoft.com/addons/detail/bggbknekgpfjabnipaogajdlemaijdoj)
 
-스토어 공개 버전은 1.6.0입니다. BOOTH 추천 상품의 새 카드 구조를 지원하는 1.6.1은 업데이트 심사 중입니다.
+스토어 공개 버전은 1.6.1입니다. BOOTH 빈자리 채우기는 1.7.0부터 지원합니다.
 
 직접 설치하려면:
 
