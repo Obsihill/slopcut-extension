@@ -136,6 +136,95 @@ const listing = (cards,next) => '<div class="market-items"><ul>'+cards+'</ul><di
 const listUrl = 'https://booth.pm/ko/search/avatar?sort=new';
 const resultUrl = n => listUrl+'&page='+n;
 const shown = d => [...d.querySelectorAll('li:not([data-asb-hidden]) .item-card__wrap')].map(c=>c.id);
+
+const searchUrls = {unity:'https://assetstore.unity.com/ko-KR/search?q=chair',...markets.urls};
+
+test('CGTrader JSON results use the public seller label and skip unavailable previews',async t=>{
+  const e=environment({blocked:[{site:'cgtrader',id:'bad'}]});
+  const item=i=>({attributes:{id:i,title:'Chair '+i,url:searchUrls.cgtrader.split('/search')[0]+'/3d-models/furniture/chair/chair-'+i}});
+  const requests=[];
+  const fetch=async url=>{
+    requests.push(url);
+    if(url.includes('/search?'))return {ok:true,text:async()=>JSON.stringify({listingPage:true,meta:{currentPage:'2',totalPages:3},data:[item(2),item(3),item(4)]})};
+    return {ok:true,text:async()=>markets.seller('cgtrader',url.endsWith('2')?'bad':'fresh')};
+  };
+  const dom=await e.tab(resultsPage('cgtrader',markets.card('cgtrader','bad',1)),searchUrls.cgtrader,false,{fetch});
+  t.after(()=>dom.window.close());
+  await settle(); await settle();
+  const d=dom.window.document;
+  assert.equal(d.querySelector('[data-asb-fill] .asb-button')?.dataset.seller,'cgtrader:fresh');
+  assert.equal(d.querySelector('[data-asb-fill] article a').textContent,'Chair 3');
+  assert.equal(requests.length,3);
+});
+
+const resultCard = (site,id,seller) => site === 'unity'
+  ? '<li><article><a href="/packages/package/'+id+'">Chair</a><a href="/publishers/'+seller+'">Publisher</a></article></li>'
+  : markets.card(site,seller,id);
+function resultsPage(site,cards,n=1) {
+  if (site==='unity') return '<ul data-test="search-results-list">'+cards+'</ul><nav data-test="pagination"><button aria-current="page">'+n+'</button><button disabled>'+(n+1)+'</button></nav>';
+  if (site==='cgtrader') return '<div class="search-page__results-grid">'+cards+'</div><div class="shared-pagination"><input class="shared-pagination__input" value="'+n+'"><button class="shared-pagination__arrow-btn"></button></div>';
+  return '<div>'+cards+'</div><div class="pagination"><a href="/Search/3D-Models/chair/page/'+(n+1)+'">Next</a></div>';
+}
+for (const site of ['unity','cgtrader','turbosquid']) {
+  test(site+': fills only hidden slots in order and reuses the same page after another block',async t=>{
+    const ids=['','111','222','111','444','555','666'].map(x=>site==='unity'?x:'studio-'+x);
+    const card=i=>resultCard(site,i,ids[i]);
+    const requests=[], previews=[];
+    const fetch=async (url,options)=>{
+      assert.equal(options.redirect,'error');
+      const preview=url.match(/3d-models\/(\d+)\/previews/);
+      if(preview){previews.push(+preview[1]);return {ok:true,text:async()=>markets.preview(ids[preview[1]])};}
+      requests.push(url);
+      return {ok:true,text:async()=>resultsPage(site,card(2)+card(3)+card(4)+card(5)+card(6),2)};
+    };
+    const e=environment(),dom=await e.tab(resultsPage(site,card(1)+card(2)),searchUrls[site],false,{fetch,IntersectionObserver:VisibleObserver});
+    t.after(()=>dom.window.close());
+    const d=dom.window.document;await settle();
+    assert.equal(requests.length,0);
+    d.querySelector('.asb-button').click();
+    for(let i=0;i<5 && !d.querySelector('[data-asb-fill]');i++)await settle();
+    const fills=()=>[...d.querySelectorAll('[data-asb-fill] .asb-button')].map(b=>b.dataset.seller);
+    assert.deepEqual(fills(),[site+':'+ids[4]]);
+    assert.deepEqual(requests,[searchUrls[site]+({unity:'&firstResult=2',cgtrader:'&page=2',turbosquid:'/page/2'})[site]]);
+    if(site==='turbosquid')assert.deepEqual(previews,[1,2,3,4]);
+    const hidden=d.querySelector('[data-asb-hidden]');
+    const mutations=new dom.window.MutationObserver(()=>{});
+    mutations.observe(hidden,{attributeFilter:['data-asb-hidden']});
+    d.querySelector('[data-asb-fill] .asb-button').click();await settle();await settle();
+    assert.deepEqual(fills(),[site+':'+ids[5]]);
+    assert.equal(requests.length,1);
+    assert.equal(mutations.takeRecords().length,0);
+    await e.ASB.request('siteEnabled',{site,enabled:false});await settle();
+    assert.equal(d.querySelector('[data-asb-fill],[data-asb-hidden]'),null);
+  });
+}
+test('Fab requests a native batch once and releases the placeholder on insertion',async t=>{
+  const e=environment({blocked:[{site:'fab',id:'bad'}]});
+  const html='<main><div id="grid">'+markets.card('fab','bad',1)+markets.card('fab','good',2)+'<div id="wait"><div></div></div></div></main>';
+  const dom=await e.tab(html,searchUrls.fab);t.after(()=>dom.window.close());
+  const d=dom.window.document, placeholder=d.querySelector('#wait');
+  assert.ok(placeholder.matches('.asb-fab-load'));
+  placeholder.insertAdjacentHTML('beforebegin',markets.card('fab','bad',3)+markets.card('fab','good',4));
+  await settle();
+  assert.equal(d.querySelectorAll('[data-asb-hidden]').length,2);
+  assert.equal(d.querySelectorAll('#grid .asb-button').length,2);
+  assert.equal(d.querySelector('.asb-fab-load'),null);
+});
+test('CGTrader missing brands are obtained only from validated product URLs and stop on rate limits',async t=>{
+  const requests=[];
+  const fetch=async url=>{
+    requests.push(url);
+    if(url.endsWith('chair-1'))return {ok:true,text:async()=>markets.seller('cgtrader','creator')};
+    return {ok:false,status:429};
+  };
+  const html=Array.from({length:9},(_,i)=>markets.card('cgtrader','',i+1)).join('').replace('href="/3d-models/furniture/chair/chair-2','href="https://invalid.test/3d-models/furniture/chair/chair-2');
+  const dom=await environment().tab(html,searchUrls.cgtrader,false,{fetch,IntersectionObserver:VisibleObserver});t.after(()=>dom.window.close());
+  await settle();
+  assert.equal(requests.length,2);
+  assert.ok(requests.every(url=>url.startsWith('https://www.cgtrader.com/3d-models/')));
+  assert.equal(dom.window.document.querySelector('.asb-button')?.dataset.seller,'cgtrader:creator');
+});
+
 test('BOOTH fills in order, skips duplicates and blocked shops, reuses cards, and restores originals', async t=>{
   const calls=[],e=environment();
   const pages=[listing(boothCard('bad',4)+boothCard('keep',2)+boothCard('fresh',5),resultUrl(3)),

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "storage"
@@ -41,11 +41,11 @@
         "shared.js",
         "adapters/unity.js",
         "adapters/booth.js",
-        "adapters/booth-pages.js",
         "adapters/dom.js",
         "adapters/cgtrader.js",
         "adapters/fab.js",
         "adapters/turbosquid.js",
+        "adapters/pages.js",
         "effects.js",
         "content.js"
       ],

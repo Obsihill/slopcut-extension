@@ -1,3 +1,5 @@
+.asb-fab-load { position:fixed !important; top:1px !important; left:1px !important; width:1px !important; height:1px !important; opacity:0 !important; pointer-events:none !important; }
+[data-asb-fill] img[data-nimg="fill"] { position:absolute; inset:0; height:100%; width:100%; }
 .asb-publisher-row { display: flex !important; align-items: center !important; gap: 6px !important; overflow: visible !important; }
 .asb-publisher-row > a { flex: 0 1 auto; min-width: 0; }
 .asb-seller-row { display:flex !important; align-items:center !important; gap:4px !important; padding:3px 6px !important; font:12px/20px Tahoma,Arial,sans-serif !important; position:relative !important; z-index:21 !important; }

@@ -4,7 +4,12 @@
   if (!adapter || globalThis.__asbLoaded) return;
   globalThis.__asbLoaded = true;
   let state = ASB.defaults(), timer, observer;
-  const buttons = new Map();
+  const buttons = new Map(), empty = new Set();
+  let blocked = empty, previous = empty;
+  function update(value) {
+    state = value;
+    blocked = new Set(value.blocked.filter(item => item.site === adapter.site).map(ASB.key));
+  }
   const activeSellers = new Set();
   const isEnabled = () => state.enabled && state.sitesEnabled[adapter.site] !== false;
   function sellerCards(key) {
@@ -20,24 +25,31 @@
   }
 
   function scan() {
+    clearTimeout(timer); timer = null;
     observer?.disconnect();
     try {
       adapter.discover?.(document);
-      const blocked = new Set(state.blocked.map(ASB.key));
-      for (const el of document.querySelectorAll('[data-asb-hidden]')) el.removeAttribute('data-asb-hidden');
-      adapter.refill?.(isEnabled() ? blocked : new Set(), activeSellers, schedule);
-      for (const [a,b] of buttons) {
-        const item = a.isConnected ? adapter.publisher(a) : null;
-        if (!item || blocked.has(ASB.key(item)) || b.previousElementSibling !== a || !b.isConnected) {
-          b.remove(); buttons.delete(a);
+      const hidden = new Set(), keep = new Set(), enabled = isEnabled();
+      function visit(root) {
+        for (const a of root.querySelectorAll(adapter.selector)) {
+          const item = adapter.publisher(a); if (!item) continue;
+          const key = ASB.key(item);
+          if (blocked.has(key)) {
+            if (enabled && !activeSellers.has(key)) {
+              const card = adapter.cardFor(a);
+              if (card) hidden.add(card);
+            }
+            continue;
+          }
+          keep.add(a);
+          const existing = buttons.get(a);
+          if (existing && existing.previousElementSibling !== a) {
+            existing.remove(); buttons.delete(a);
+          }
+          attach(a,item);
         }
       }
-      for (const a of document.querySelectorAll(adapter.selector)) {
-        const item = adapter.publisher(a); if (!item) continue;
-        if (blocked.has(ASB.key(item))) {
-          if (isEnabled() && !activeSellers.has(ASB.key(item))) adapter.cardFor(a)?.setAttribute('data-asb-hidden','true');
-          continue;
-        }
+      function attach(a,item) {
         if (buttons.has(a)) {
           const b = buttons.get(a);
           if (b.dataset.seller !== ASB.key(item)) {
@@ -45,7 +57,7 @@
             b.title = `${item.name} 판매자 ${adapter.noun} 숨기기`;
             b.setAttribute('aria-label', `${item.name} 차단`);
           }
-          adapter.prepare?.(a); continue;
+          adapter.prepare?.(a); return;
         }
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'asb-button'; b.textContent = '차단';
@@ -61,9 +73,9 @@
           activeSellers.add(key);
           b.disabled = true;
           try {
-            state = await ASB.request('block', {publisher:current});
+            update(await ASB.request('block', {publisher:current}));
             const targets = detail ? [adapter.detailTarget?.(a) || a.closest('main,[role="main"]') || document.querySelector('main,[role="main"]')] : sellerCards(key);
-            const valid = () => isEnabled() && location.href === pageUrl && state.blocked.some(item => ASB.key(item) === key);
+            const valid = () => isEnabled() && location.href === pageUrl && blocked.has(key);
             let committed = false;
             const commit = () => {
               if (committed) return;
@@ -86,21 +98,31 @@
         });
         a.after(b); buttons.set(a,b); adapter.prepare?.(a);
       }
-      if (isEnabled()) for (const {card,publisher:item} of adapter.extraCards?.(document) || []) {
-        if (blocked.has(ASB.key(item)) && !activeSellers.has(ASB.key(item))) card.setAttribute('data-asb-hidden','true');
+      visit(document);
+      if (enabled) for (const {card,publisher:item} of adapter.extraCards?.(document) || []) {
+        if (blocked.has(ASB.key(item)) && !activeSellers.has(ASB.key(item))) hidden.add(card);
       }
+      const added = adapter.refill?.(enabled ? blocked : empty,activeSellers,schedule,hidden);
+      for (const root of added || []) visit(root);
+      for (const [a,b] of buttons) if (!keep.has(a) || !a.isConnected) {
+        b.remove(); buttons.delete(a);
+      }
+      for (const el of previous) if (!hidden.has(el)) el.removeAttribute('data-asb-hidden');
+      for (const el of hidden) if (el.dataset.asbHidden !== 'true') el.dataset.asbHidden = 'true';
+      previous = hidden;
     } finally {
       observer?.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['href','data-attributes','data-search-result-turbo-frame-src-value'],characterData:true});
     }
   }
-  function schedule() { clearTimeout(timer); timer = setTimeout(scan,120); }
+  function schedule() { timer ??= setTimeout(scan,100); }
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.state) { state = ASB.normalize(changes.state.newValue); schedule(); }
+    if (area === 'local' && changes.state) { update(ASB.normalize(changes.state.newValue)); schedule(); }
   });
   ASB.read().then(value => {
-    state = value; observer = new MutationObserver(schedule); scan();
+    update(value); observer = new MutationObserver(schedule); scan();
+    window.addEventListener('popstate',schedule);
     window.addEventListener('pageshow', () => {
-      ASB.read().then(value => { state = value; scan(); }).catch(error => console.warn('[SlopCut]', error.message));
+      ASB.read().then(value => { update(value); scan(); }).catch(error => console.warn('[SlopCut]', error.message));
     });
   }).catch(error => console.warn('[SlopCut]', error.message));
 })();

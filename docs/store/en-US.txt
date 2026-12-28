@@ -13,7 +13,7 @@ SlopCut adds a small blocking button beside seller names on Unity Asset Store, B
 Features
 • Block sellers from listing cards and supported product detail pages.
 • Watch newly blocked cards dissolve into dark dust while remaining cards move into place without reloading the listing.
-• Fill gaps in BOOTH search results with items from following pages and skip them when paging forward in the same tab.
+• Fill gaps with products from later search results. Fab loads its next batch through infinite scroll.
 • Pause hiding globally or for each supported site.
 • Search and filter your blocked list, add sellers by URL or ID, and unblock them.
 • Export a local JSON backup and merge a backup into your current list.
@@ -23,7 +23,7 @@ Your list and settings stay in the current browser profile. The extension has no
 
 The name is displayed as 딸깍컷 in Korean and SlopCut otherwise. The management interface, button labels, and status messages currently use Korean; the blocking button is labeled 차단.
 
-TurboSquid seller labels are read from public quick previews for cards near the viewport. If the website blocks those requests, a label may be delayed or unavailable.
+Missing seller names for nearby cards and replacements may be read from public CGTrader product pages or TurboSquid previews. If the website blocks those requests, a label may be delayed or unavailable.
 
 Please note: SlopCut does not detect or classify AI-generated content. Only sellers you select are hidden. Marketplace result counts and page numbers are unchanged. Compatibility can vary with page redesigns and custom BOOTH shop themes. Blocking the main seller on a detail page returns to the previous page after the effect, or the marketplace home if no previous page exists. Previously blocked products are hidden immediately. Explicitly requested effects also play when OS reduced motion is enabled.
 

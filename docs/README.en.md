@@ -11,10 +11,10 @@ A block on the main seller of a product detail page returns to the previous page
 
 [Install from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/bggbknekgpfjabnipaogajdlemaijdoj).
 
-For a development install, open `edge://extensions`, enable Developer mode, and load the repository's `extension/` folder. Refresh already-open marketplace tabs. No runtime dependencies or build step are required.
+For a development install, open `chrome://extensions` or `edge://extensions`, enable Developer mode, and load the repository's `extension/` folder. Refresh already-open marketplace tabs. No runtime dependencies or build step are required.
 Back up your list before switching from an unpacked install to a store install.
 
 See the [main README](../README.md), [privacy policy](privacy.html), and [submission materials](store/SUBMISSION.md).
 
-Version 1.6.1 is available in the store. Version 1.7.0 fills gaps in BOOTH search results from up to five following pages. Items shown early are skipped when paging forward in the same tab.
+BOOTH search results have supported backfill since 1.7.0. Version 1.8.0 also fills gaps on Unity Asset Store, CGTrader and TurboSquid, and loads the next batch on Fab. Results can be shorter when a site blocks seller lookups or has no more products.
 Published by SlopCut under the [MIT license](../LICENSE).
